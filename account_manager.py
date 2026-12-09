@@ -1028,8 +1028,16 @@ class AccountWorker:
         for claim in claims:
             result = claim.get("result") or {}
             name = claim.get("name") or ""
-            consolation = result.get("consolation")
             winner = result.get("winner", {}) or {}
+            # Kick signals a duplicate card in two ways:
+            #  - legacy: top-level "consolation" {watch_time_minutes}
+            #  - new: "winner.watch_time" {watch_time_minutes, ...} with a
+            #    placeholder winner (id all zeros, placeholder card_url)
+            consolation = result.get("consolation")
+            if not consolation:
+                wt = winner.get("watch_time")
+                if isinstance(wt, dict) and wt:
+                    consolation = wt
 
             # Only decorate the alias when it helps tell rewards apart.
             label = (
